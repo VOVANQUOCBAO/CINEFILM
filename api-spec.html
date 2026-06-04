@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CINEFILM — API Specification</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Oswald:wght@600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+<style>
+:root {
+  --bg:#08090d; --bg2:#0e1015; --surface:#16181f; --surface2:#1d202a;
+  --line:rgba(255,255,255,.08); --line2:rgba(255,255,255,.14);
+  --text:#f4f5f7; --muted:#9aa0ae; --muted2:#6b7180;
+  --gold:#f6c445; --coral:#ff5a5f; --mint:#38d39f; --violet:#9d8bff; --blue:#6ea8ff;
+  --ff:  'Be Vietnam Pro', system-ui, sans-serif;
+  --ffh: 'Oswald', sans-serif;
+  --ffm: 'JetBrains Mono', monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--ff);font-size:15px;line-height:1.6}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+h1,h2,h3,h4{font-family:var(--ffh);font-weight:700;letter-spacing:.02em;line-height:1.05}
+code,pre{font-family:var(--ffm)}
+
+/* Layout */
+.layout{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+aside{background:var(--bg);border-right:1px solid var(--line);position:sticky;top:0;height:100vh;overflow-y:auto;padding:24px 0}
+main{padding:48px 56px;max-width:960px}
+
+/* Sidebar */
+.logo{padding:0 20px 20px;border-bottom:1px solid var(--line);margin-bottom:16px}
+.logo-title{font-family:var(--ffh);font-size:20px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.logo-title span{color:var(--gold)}
+.logo-sub{font-size:11px;color:var(--muted2);margin-top:4px}
+.nav-section{padding:8px 14px 4px;font-size:11px;color:var(--muted2);text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+.nav-item{display:block;padding:8px 20px;font-size:13.5px;color:var(--muted);cursor:pointer;border-left:2px solid transparent;transition:all .15s}
+.nav-item:hover{color:var(--text);background:rgba(255,255,255,.04)}
+.nav-item.active{color:var(--gold);border-left-color:var(--gold);background:rgba(246,196,69,.06)}
+
+/* Content */
+.section{margin-bottom:64px;scroll-margin-top:32px}
+.section-title{font-size:32px;text-transform:uppercase;margin-bottom:8px;display:flex;align-items:center;gap:14px}
+.section-title .bar{width:5px;height:32px;border-radius:3px;background:linear-gradient(var(--gold),var(--coral));flex:none}
+.section-sub{color:var(--muted);font-size:15px;margin-bottom:28px}
+.endpoint{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:20px}
+.ep-header{display:flex;align-items:center;gap:14px;padding:16px 20px;cursor:pointer;border-bottom:1px solid var(--line)}
+.ep-header:hover{background:rgba(255,255,255,.03)}
+.method{font-family:var(--ffh);font-size:13px;font-weight:700;padding:4px 10px;border-radius:7px;letter-spacing:.06em;flex:none}
+.GET{background:rgba(56,211,159,.18);color:var(--mint)}
+.POST{background:rgba(110,168,255,.18);color:var(--blue)}
+.PUT{background:rgba(246,196,69,.18);color:var(--gold)}
+.PATCH{background:rgba(157,139,255,.18);color:var(--violet)}
+.DELETE{background:rgba(255,90,95,.18);color:var(--coral)}
+.ep-path{font-family:var(--ffm);font-size:14px;font-weight:600;flex:1}
+.ep-desc{color:var(--muted);font-size:13px}
+.ep-auth{font-size:11px;padding:3px 8px;border-radius:6px;background:rgba(255,90,95,.12);color:var(--coral);font-weight:600;border:1px solid rgba(255,90,95,.3);flex:none}
+.ep-auth.opt{background:rgba(246,196,69,.1);color:var(--gold);border-color:rgba(246,196,69,.3)}
+.ep-body{padding:20px;display:none}
+.ep-body.open{display:block}
+pre{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:16px;font-size:13px;overflow-x:auto;line-height:1.7;margin:12px 0}
+.token{color:var(--muted2)}
+.key{color:var(--blue)}
+.str{color:var(--mint)}
+.num{color:var(--gold)}
+.bool{color:var(--coral)}
+.comment{color:var(--muted2);font-style:italic}
+table{width:100%;border-collapse:collapse;font-size:13.5px;margin:12px 0}
+th{text-align:left;padding:9px 12px;color:var(--muted2);font-size:12px;text-transform:uppercase;letter-spacing:.05em;border-bottom:2px solid var(--line2)}
+td{padding:10px 12px;border-bottom:1px solid var(--line)}
+.req{color:var(--coral);font-size:11px;font-weight:700}
+.opt-badge{color:var(--muted2);font-size:11px}
+.label{display:inline-block;padding:2px 8px;border-radius:5px;font-size:11.5px;font-weight:600}
+.label-get{background:rgba(56,211,159,.15);color:var(--mint)}
+.label-post{background:rgba(110,168,255,.15);color:var(--blue)}
+.chip{display:inline-flex;align-items:center;gap:5px;background:var(--surface2);border:1px solid var(--line2);border-radius:999px;padding:4px 10px;font-size:12px;color:var(--muted)}
+h3{font-size:17px;text-transform:uppercase;margin:22px 0 10px;letter-spacing:.03em}
+h4{font-size:14px;font-weight:600;margin:16px 0 8px;color:var(--muted)}
+.divider{height:1px;background:var(--line);margin:36px 0}
+.badge-box{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.info-box{background:rgba(110,168,255,.08);border:1px solid rgba(110,168,255,.25);border-radius:10px;padding:14px 16px;font-size:13.5px;color:var(--muted);margin:14px 0}
+.info-box strong{color:var(--blue)}
+.warn-box{background:rgba(246,196,69,.08);border:1px solid rgba(246,196,69,.25);border-radius:10px;padding:14px 16px;font-size:13.5px;color:var(--muted);margin:14px 0}
+.warn-box strong{color:var(--gold)}
+.entity-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:14px 0}
+.entity{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
+.entity-title{font-family:var(--ffh);font-size:16px;text-transform:uppercase;margin-bottom:10px;color:var(--gold)}
+.entity ul{list-style:none;display:flex;flex-direction:column;gap:5px}
+.entity li{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.entity li::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--line2);flex:none}
+.entity li.pk::before{background:var(--gold)}
+.entity li.fk::before{background:var(--blue)}
+</style>
+</head>
+<body>
+<div class="layout">
+<!-- Sidebar -->
+<aside>
+  <div class="logo">
+    <div class="logo-title">CINE<span>FILM</span></div>
+    <div class="logo-sub">REST API Specification v1.0</div>
+  </div>
+  <div class="nav-section">Tổng quan</div>
+  <a class="nav-item" href="#intro">Giới thiệu</a>
+  <a class="nav-item" href="#auth-section">Xác thực (Auth)</a>
+  <a class="nav-item" href="#db">Database Schema</a>
+  <div class="nav-section">Endpoints</div>
+  <a class="nav-item" href="#ep-auth">Auth</a>
+  <a class="nav-item" href="#ep-movies">Phim (Movies)</a>
+  <a class="nav-item" href="#ep-cinemas">Rạp & Phòng</a>
+  <a class="nav-item" href="#ep-showtimes">Lịch chiếu</a>
+  <a class="nav-item" href="#ep-bookings">Đặt vé (Bookings)</a>
+  <a class="nav-item" href="#ep-seats">Ghế (Seats)</a>
+  <a class="nav-item" href="#ep-users">Người dùng</a>
+  <a class="nav-item" href="#ep-reviews">Đánh giá</a>
+  <a class="nav-item" href="#ep-staff">Nhân viên</a>
+  <a class="nav-item" href="#ep-reports">Báo cáo</a>
+  <div class="nav-section">Realtime</div>
+  <a class="nav-item" href="#ws">WebSocket</a>
+  <div class="nav-section">Tích hợp</div>
+  <a class="nav-item" href="#payment">Payment Gateway</a>
+  <a class="nav-item" href="#qr">QR & Vé điện tử</a>
+</aside>
+
+<!-- Main content -->
+<main>
+
+<!-- Intro -->
+<section class="section" id="intro">
+  <h1 class="section-title"><span class="bar"></span>CINEFILM API</h1>
+  <p class="section-sub">Tài liệu REST API đầy đủ cho hệ thống quản lý rạp chiếu phim CINEFILM.</p>
+  <div class="info-box">
+    <strong>Base URL:</strong> <code>https://api.cinefilm.vn/v1</code><br>
+    <strong>Content-Type:</strong> <code>application/json</code><br>
+    <strong>Encoding:</strong> UTF-8 · <strong>Date format:</strong> ISO 8601 (<code>YYYY-MM-DD</code>)
+  </div>
+  <h3>Tech stack đề xuất</h3>
+  <div class="badge-box">
+    <span class="chip">Node.js + Express</span>
+    <span class="chip">PostgreSQL</span>
+    <span class="chip">Prisma ORM</span>
+    <span class="chip">Redis (seat lock)</span>
+    <span class="chip">Socket.IO</span>
+    <span class="chip">JWT Auth</span>
+    <span class="chip">Cloudinary (poster)</span>
+    <span class="chip">VNPay / MoMo</span>
+  </div>
+  <h3>HTTP Status Codes</h3>
+  <table>
+    <tr><th>Code</th><th>Ý nghĩa</th></tr>
+    <tr><td><code>200</code></td><td>OK</td></tr>
+    <tr><td><code>201</code></td><td>Created</td></tr>
+    <tr><td><code>400</code></td><td>Bad Request — dữ liệu không hợp lệ</td></tr>
+    <tr><td><code>401</code></td><td>Unauthorized — chưa đăng nhập</td></tr>
+    <tr><td><code>403</code></td><td>Forbidden — không đủ quyền</td></tr>
+    <tr><td><code>404</code></td><td>Not Found</td></tr>
+    <tr><td><code>409</code></td><td>Conflict — ghế đã bị đặt</td></tr>
+    <tr><td><code>422</code></td><td>Unprocessable Entity — lỗi validate</td></tr>
+    <tr><td><code>500</code></td><td>Internal Server Error</td></tr>
+  </table>
+</section>
+
+<!-- Auth section -->
+<section class="section" id="auth-section">
+  <h2 class="section-title"><span class="bar"></span>Xác thực</h2>
+  <p class="section-sub">CINEFILM dùng JWT (JSON Web Token). Token được gửi qua header <code>Authorization: Bearer {token}</code>.</p>
+  <h3>Roles (Phân quyền)</h3>
+  <table>
+    <tr><th>Role</th><th>Mô tả</th><th>Quyền</th></tr>
+    <tr><td><code>customer</code></td><td>Khách hàng</td><td>Xem phim, đặt vé, đánh giá</td></tr>
+    <tr><td><code>staff</code></td><td>Nhân viên rạp</td><td>Soát vé QR, xem lịch chiếu rạp mình</td></tr>
+    <tr><td><code>manager</code></td><td>Quản lý rạp</td><td>Quản lý rạp được giao + xem báo cáo rạp</td></tr>
+    <tr><td><code>admin</code></td><td>Quản trị hệ thống</td><td>Toàn quyền</td></tr>
+  </table>
+  <div class="warn-box"><strong>Lưu ý:</strong> Access token hết hạn sau 15 phút. Dùng <code>refreshToken</code> để lấy token mới mà không cần đăng nhập lại.</div>
+</section>
+
+<!-- Database -->
+<section class="section" id="db">
+  <h2 class="section-title"><span class="bar"></span>Database Schema</h2>
+  <div class="entity-grid">
+    <div class="entity"><div class="entity-title">User</div><ul>
+      <li class="pk">id (UUID)</li><li>name</li><li>email</li><li>phone</li>
+      <li>password_hash</li><li>role</li><li>points</li><li>tier</li><li>created_at</li>
+    </ul></div>
+    <div class="entity"><div class="entity-title">Movie</div><ul>
+      <li class="pk">id</li><li>title</li><li>title_en</li><li>genres[]</li>
+      <li>duration_min</li><li>age_rating</li><li>director</li><li>cast[]</li>
+      <li>synopsis</li><li>poster_url</li><li>status</li><li>release_date</li>
+    </ul></div>
+    <div class="entity"><div class="entity-title">Cinema</div><ul>
+      <li class="pk">id</li><li>name</li><li>city</li><li>address</li><li>lat</li><li>lng</li>
+    </ul></div>
+    <div class="entity"><div class="entity-title">Room</div><ul>
+      <li class="pk">id</li><li class="fk">cinema_id</li><li>name</li>
+      <li>type (2D/3D/IMAX)</li><li>total_seats</li><li>layout_json</li>
+    </ul></div>
+    <div class="entity"><div class="entity-title">Showtime</div><ul>
+      <li class="pk">id</li><li class="fk">movie_id</li><li class="fk">room_id</li>
+      <li>date</li><li>start_time</li><li>end_time</li>
+      <li>price_regular</li><li>price_vip</li><li>price_couple</li><li>format</li>
+    </ul></div>
+    <div class="entity"><div class="entity-title">Booking</div><ul>
+      <li class="pk">id</li><li class="pk">code (unique)</li>
+      <li class="fk">user_id</li><li class="fk">showtime_id</li>
+      <li>total_amount</li><li>payment_method</li><li>payment_status</li>
+      <li>status</li><li>qr_data</li><li>created_at</li>
+    </ul></div>
+    <div class="entity"><div class="entity-title">BookingSeat</div><ul>
+      <li class="pk">id</li><li class="fk">booking_id</li><li class="fk">showtime_id</li>
+      <li>seat_code</li><li>seat_type</li><li>price</li>
+    </ul></div>
+    <div class="entity"><div class="entity-title">Review</div><ul>
+      <li class="pk">id</li><li class="fk">user_id</li><li class="fk">movie_id</li>
+      <li>rating (1-5)</li><li>text</li><li>verified</li><li>created_at</li>
+    </ul></div>
+    <div class="entity"><div class="entity-title">SeatLock (Redis)</div><ul>
+      <li class="pk">key: showtime:{id}:seat:{code}</li>
+      <li>user_id</li><li>expires_at</li><li>TTL: 8 phút</li>
+    </ul></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- AUTH endpoints -->
+<section class="section" id="ep-auth">
+  <h2 class="section-title"><span class="bar"></span>Auth</h2>
+
+  <div class="endpoint">
+    <div class="ep-header" onclick="toggle(this)">
+      <span class="method POST">POST</span>
+      <span class="ep-path">/auth/register</span>
+      <span class="ep-desc">Đăng ký tài khoản khách hàng</span>
+    </div>
+    <div class="ep-body">
+      <h4>Request Body</h4>
+      <table><tr><th>Field</th><th>Type</th><th>Bắt buộc</th><th>Mô tả</th></tr>
+        <tr><td><code>name</code></td><td>string</td><td><span class="req">✓</span></td><td>Họ tên đầy đủ</td></tr>
+        <tr><td><code>email</code></td><td>string</td><td><span class="req">✓</span></td><td>Email (duy nhất)</td></tr>
+        <tr><td><code>phone</code></td><td>string</td><td><span class="req">✓</span></td><td>Số điện thoại</td></tr>
+        <tr><td><code>password</code></td><td>string</td><td><span class="req">✓</span></td><td>Tối thiểu 8 ký tự</td></tr>
+      </table>
+      <h4>Response 201</h4>
+<pre><span class="token">{</span>
+  <span class="key">"user"</span><span class="token">:</span> <span class="token">{</span> <span class="key">"id"</span><span class="token">:</span> <span class="str">"uuid"</span><span class="token">,</span> <span class="key">"name"</span><span class="token">:</span> <span class="str">"Nguyễn Văn An"</span><span class="token">,</span> <span class="key">"email"</span><span class="token">:</span> <span class="str">"an@email.com"</span><span class="token">,</span> <span class="key">"role"</span><span class="token">:</span> <span class="str">"customer"</span> <span class="token">}</span><span class="token">,</span>
+  <span class="key">"accessToken"</span><span class="token">:</span> <span class="str">"eyJhbGciOiJIUzI1NiJ9..."</span><span class="token">,</span>
+  <span class="key">"refreshToken"</span><span class="token">:</span> <span class="str">"eyJhbGciOiJIUzI1NiJ9..."</span>
+<span class="token">}</span></pre>
+    </div>
+  </div>
+
+  <div class="endpoint">
+    <div class="ep-header" onclick="toggle(this)">
+      <span class="method POST">POST</span>
+      <span class="ep-path">/auth/login</span>
+      <span class="ep-desc">Đăng nhập — nhận access + refresh token</span>
+    </div>
+    <div class="ep-body">
+      <h4>Request Body</h4>
+<pre><span class="token">{</span> <span class="key">"email"</span><span class="token">:</span> <span class="str">"an@email.com"</span><span class="token">,</span> <span class="key">"password"</span><span class="token">:</span> <span class="str">"secret123"</span> <span class="token">}</span></pre>
+      <h4>Response 200</h4>
+<pre><span class="token">{</span>
+  <span class="key">"user"</span><span class="token">:</span> <span class="token">{</span> <span class="key">"id"</span><span class="token">:</span> <span class="str">"uuid"</span><span class="token">,</span> <span class="key">"name"</span><span class="token">:</span> <span class="str">"Nguyễn Văn An"</span><span class="token">,</span> <span class="key">"role"</span><span class="token">:</span> <span class="str">"customer"</span><span class="token">,</span> <span class="key">"points"</span><span class="token">:</span> <span class="num">280</span> <span class="token">}</span><span class="token">,</span>
+  <span class="key">"accessToken"</span><span class="token">:</span> <span class="str">"eyJ..."</span><span class="token">,</span>  <span class="comment">// expires in 15m</span>
+  <span class="key">"refreshToken"</span><span class="token">:</span> <span class="str">"eyJ..."</span>   <span class="comment">// expires in 30d</span>
+<span class="token">}</span></pre>
+    </div>
+  </div>
+
+  <div class="endpoint">
+    <div class="ep-header" onclick="toggle(this)">
+      <span class="method POST">POST</span>
+      <span class="ep-path">/auth/refresh</span>
+      <span class="ep-desc">Lấy access token mới từ refresh token</span>
+    </div>
+    <div class="ep-body">
+<pre><span class="token">{</span> <span class="key">"refreshToken"</span><span class="token">:</span> <span class="str">"eyJ..."</span> <span class="token">}</span></pre>
+    </div>
+  </div>
+</section>
+
+<!-- MOVIES -->
+<section class="section" id="ep-movies">
+  <h2 class="section-title"><span class="bar"></span>Phim (Movies)</h2>
+  <div class="endpoint">
+    <div class="ep-header" onclick="toggle(this)">
+      <span class="method GET">GET</span>
+      <span class="ep-path">/movies</span>
+      <span class="ep-desc">Danh sách phim (có phân trang, lọc)</span>
+    </div>
+    <div class="ep-body">
+      <h4>Query Parameters</h4>
+      <table><tr><th>Param</th><th>Type</th><th>Default</th><th>Mô tả</th></tr>
+        <tr><td><code>status</code></td><td>now | coming | all</td><td>all</td><td>Lọc trạng thái</td></tr>
+        <tr><td><code>genre</code></td><td>string</td><td>—</td><td>Lọc thể loại</td></tr>
+        <tr><td><code>q</code></td><td>string</td><td>—</td><td>Tìm kiếm tên phim</td></tr>
+        <tr><td><code>page</code></td><td>number</td><td>1</td><td>Trang</td></tr>
+        <tr><td><code>limit</code></td><td>number</td><td>20</td><td>Số lượng / trang</td></tr>
+      </table>
+      <h4>Response 200</h4>
+<pre><span class="token">{</span>
+  <span class="key">"data"</span><span class="token">:</span> <span class="token">[{</span>
+    <span class="key">"id"</span><span class="token">:</span> <span class="str">"m1"</span><span class="token">,</span> <span class="key">"title"</span><span class="token">:</span> <span class="str">"Inception"</span><span class="token">,</span> <span class="key">"genres"</span><span class="token">:</span> <span class="token">[</span><span class="str">"Hành động"</span><span class="token">]</span><span class="token">,</span>
+    <span class="key">"duration"</span><span class="token">:</span> <span class="num">148</span><span class="token">,</span> <span class="key">"ageRating"</span><span class="token">:</span> <span class="str">"T16"</span><span class="token">,</span> <span class="key">"score"</span><span class="token">:</span> <span class="num">8.8</span><span class="token">,</span>
+    <span class="key">"status"</span><span class="token">:</span> <span class="str">"now"</span><span class="token">,</span> <span class="key">"posterUrl"</span><span class="token">:</span> <span class="str">"https://cdn.cinefilm.vn/..."</span><span class="token">,</span>
+    <span class="key">"formats"</span><span class="token">:</span> <span class="token">[</span><span class="str">"2D"</span><span class="token">,</span> <span class="str">"IMAX"</span><span class="token">]</span>
+  <span class="token">}]</span><span class="token">,</span>
+  <span class="key">"total"</span><span class="token">:</span> <span class="num">16</span><span class="token">,</span> <span class="key">"page"</span><span class="token">:</span> <span class="num">1</span><span class="token">,</span> <span class="key">"limit"</span><span class="token">:</span> <span class="num">20</span>
+<span class="token">}</span></pre>
+    </div>
+  </div>
+
+  <div class="endpoint">
+    <div class="ep-header" onclick="toggle(this)">
+      <span class="method GET">GET</span>
+      <span class="ep-path">/movies/:id</span>
+      <span class="ep-desc">Chi tiết phim + đánh giá</span>
+    </div>
+    <div class="ep-body">
+<pre><span class="token">{</span> <span class="key">"id"</span><span class="token">:</span> <span class="str">"m1"</span><span class="token">,</span> <span class="key">"title"</span><span class="token">:</span> <span class="str">"Inception"</span><span class="token">,</span> <span class="key">"synopsis"</span><span class="token">:</span> <span class="str">"..."</span><span class="token">,</span>
+  <span class="key">"director"</span><span class="token">:</span> <span class="str">"Christopher Nolan"</span><span class="token">,</span> <span class="key">"cast"</span><span class="token">:</span> <span class="token">[</span><span class="str">"Leonardo DiCaprio"</span><span class="token">]</span><span class="token">,</span>
+  <span class="key">"avgScore"</span><span class="token">:</span> <span class="num">8.8</span><span class="token">,</span> <span class="key">"reviewCount"</span><span class="token">:</span> <span class="num">124</span>
+<span class="token">}</span></pre>
+    </div>
+  </div>
+
+  <div class="endpoint">
+    <div class="ep-header" onclick="toggle(this)">
+      <span class="method POST">POST</span>
+      <span class="ep-path">/movies</span>
+      <span class="ep-desc">Thêm phim mới</span>
+      <span class="ep-auth">Admin</span>
+    </div>
+    <div class="ep-body">
+<pre><span class="token">{</span>
+  <span class="key">"title"</span><span class="token">:</span> <span class="str">"Tên phim"</span><span class="token">,</span> <span class="key">"titleEn"</span><span class="token">:</span> <span class="str">"Movie Title"</span><span class="token">,</span>
+  <span class="key">"genres"</span><span class="token">:</span> <span class="token">[</span><span class="str">"Hành động"</span><span class="token">]</span><span class="token">,</span> <span class="key">"duration"</span><span class="token">:</span> <span class="num">120</span><span class="token">,</span>
+  <span class="key">"ageRating"</span><span class="token">:</span> <span class="str">"T13"</span><span class="token">,</span> <span class="key">"director"</span><span class="token">:</span> <span class="str">"..."</span><span class="token">,</span>
+  <span class="key">"releaseDate"</span><span class="token">:</span> <span class="str">"2026-07-01"</span><span class="token">,</span> <span class="key">"status"</span><span class="token">:</span> <span class="str">"coming"</span><span class="token">,</span>
+  <span class="key">"formats"</span><span class="token">:</span> <span class="token">[</span><span class="str">"2D"</span><span class="token">,</span> <span class="str">"IMAX"</span><span class="token">]</span>
+<span class="token">}</span></pre>
+    </div>
+  </div>
+
+  <div class="endpoint">
+    <div class="ep-header" onclick="toggle(this)">
+      <span class="method PUT">PUT</span>
+      <span class="ep-path">/movies/:id</span>
+      <span class="ep-desc">Cập nhật thông tin phim</span>
+      <span class="ep-auth">Admin</span>
+    </div>
+    <div class="ep-body"><p class="muted" style="font-size:13.5px">Tương tự POST — gửi các field cần cập nhật.</p></div>
+  </div>
+
+  <div class="endpoint">
+    <div class="ep-header" onclick="toggle(this)">
+      <span class="method POST">POST</span>
+      <span class="ep-path">/movies/:id/poster</span>
+      <span class="ep-desc">Upload poster phim (multipart/form-data)</span>
+      <span class="ep-auth">Admin</span>
+    </div>
+    <div class="ep-body">
+      <div class="info-box"><strong>Content-Type:</strong> multipart/form-data · field: <code>poster</code> (image/jpeg, image/png, max 5MB). Backend upload lên Cloudinary và cập nhật <code>poster_url</code>.</div>
+<pre><span class="token">{</span> <span class="key">"posterUrl"</span><span class="token">:</span> <span class="str">"https://res.cloudinary.com/cinefilm/..."</span> <span class="token">}</span></pre>
+    </div>
+  </div>
+</section>
+
+<!-- SHOWTIMES -->
+<section class="section" id="ep-showtimes">
+  <h2 class="section-title"><span class="bar"></span>Lịch chiếu (Showtimes)</h2>
+
+  <div class="endpoint">
+    <div class="ep-header" onclick="toggle(this)">
+      <span class="method GET">GET</span>
+      <span class="ep-path">/showtimes</span>
+      <span class="ep-desc">Lịch chiếu theo phim / rạp / ngày</span>
+    </div>
+    <div class="ep-body">
+      <h4>Query Parameters</h4>
+      <table><tr><th>Param</th><th>Mô tả</th></tr>
+        <tr><td><code>movieId</code></td><td>Lọc theo phim</td></tr>
+        <tr><td><code>cinemaId</code></td><td>Lọc theo rạp</td></tr>
+        <tr><td><code>date</code></td><td>Ngày chiếu (YYYY-MM-DD)</td></tr>
+        <tr><td><code>format</code></td><td>2D | 3D | IMAX</td></tr>
+      </table>
+<pre><span class="token">{</span> <span class="key">"data"</span><span class="token">:</span> <span class="token">[{</span>
+  <span class="key">"id"</span><span class="token">:</span> <span class="str">"st1"</span><span class="token">,</span> <span class="key">"movieId"</span><span class="token">:</span> <span class="str">"m1"</span><span class="token">,</span> <span class="key">"cinemaId"</span><span class="token">:</span> <span class="str">"c1"</span><span class="token">,</span> <span class="key">"roomId"</span><span class="token">:</span> <span class="str">"r1"</span><span class="token">,</span>
+  <span class="key">"date"</span><span class="token">:</span> <span class="str">"2026-06-05"</span><span class="token">,</span> <span class="key">"startTime"</span><span class="token">:</span> <span class="str">"19:30"</span><span class="token">,</span> <span class="key">"endTime"</span><span class="token">:</span> <span class="str">"22:00"</span><span class="token">,</span>
+  <span class="key">"format"</span><span class="token">:</span> <span class="str">"IMAX"</span><span class="token">,</span>
+  <span class="key">"priceRegular"</span><span class="token">:</span> <span class="num">75000</span><span class="token">,</span> <span class="key">"priceVip"</span><span class="token">:</span> <span class="num">110000</span><span class="token">,</span> <span class="key">"priceCouple"</span><span class="token">:</span> <span class="num">220000</span><span class="token">,</span>
+  <span class="key">"availableSeats"</span><span class="token">:</span> <span class="num">67</span><span class="token">,</span> <span class="key">"totalSeats"</span><span class="token">:</span> <span class="num">96</span>
+<span class="token">}]}</span></pre>
+    </div>
+  </div>
+
+  <div class="endpoint">
+    <div class="ep-header" onclick="toggle(this)">
+      <span class="method GET">GET</span>
+      <span class="ep-path">/showtimes/:id/seats</span>
+      <span class="ep-desc">Sơ đồ ghế của suất chiếu</span>
+    </div>
+    <div class="ep-body">
+<pre><span class="token">{</span> <span class="key">"rows"</span><span class="token">:</span> <span class="token">[{</span>
+  <span class="key">"row"</span><span class="token">:</span> <span class="str">"A"</span><span class="token">,</span> <span class="key">"seats"</span><span class="token">:</span> <span class="token">[{</span>
+    <span class="key">"code"</span><span class="token">:</span> <span class="str">"A1"</span><span class="token">,</span> <span class="key">"type"</span><span class="token">:</span> <span class="str">"regular"</span><span class="token">,</span>
+    <span class="key">"status"</span><span class="token">:</span> <span class="str">"available"</span>  <span class="comment">// available | booked | held</span>
+  <span class="token">}]</span>
+<span class="token">}]}</span></pre>
+      <div class="warn-box"><strong>Realtime:</strong> Dữ liệu này cần cập nhật qua WebSocket khi ghế bị hold/book. Xem <a href="#ws">phần WebSocket</a>.</div>
+    </div>
+  </div>
+
+  <div class="endpoint">
+    <div class="ep-header" onclick="toggle(this)">
+      <span class="method POST">POST</span>
+      <span class="ep-path">/showtimes/:id/hold-seats</span>
+      <span class="ep-desc">Khoá tạm thời các ghế (TTL 8 phút)</span>
+      <span class="ep-auth">Customer</span>
+    </div>
+    <div class="ep-body">
+<pre><span class="token">{</span> <span class="key">"seats"</span><span class="token">:</span> <span class="token">[</span><span class="str">"D5"</span><span class="token">,</span> <span class="str">"D6"</span><span class="token">]</span> <span class="token">}</span>
+<span class="comment">// Response 200: { "held": true, "expiresAt": "2026-06-03T19:38:00Z" }</span>
+<span class="comment">// Response 409: { "error": "SEAT_TAKEN", "seats": ["D5"] }</span></pre>
+    </div>
+  </div>
+</section>
+
+<!-- BOOKINGS -->
+<section class="section" id="ep-bookings">
+  <h2 class="section-title"><span class="bar"></span>Đặt vé (Bookings)</h2>
+
+  <div class="endpoint">
+    <div class="ep-header" onclick="toggle(this)">
+      <span class="method POST">POST</span>
+      <span class="ep-path">/bookings</span>
+      <span class="ep-desc">Tạo đơn đặt vé mới</span>
+      <span class="ep-auth">Customer</span>
+    </div>
+    <div class="ep-body">
+<pre><span class="token">{</span>
+  <span class="key">"showtimeId"</span><span class="token">:</span> <span class="str">"st1"</span><span class="token">,</span>
+  <span class="key">"seats"</span><span class="token">:</span> <span class="token">[{</span> <span class="key">"code"</span><span class="token">:</span> <span class="str">"D5"</span><span class="token">,</span> <span class="key">"type"</span><span class="token">:</span> <span class="str">"vip"</span> <span class="token">}</span><span class="token">,</span> <span class="token">{</span> <span class="key">"code"</span><span class="token">:</span> <span class="str">"D6"</span><span class="token">,</span> <span class="key">"type"</span><span class="token">:</span> <span class="str">"vip"</span> <span class="token">}]</span><span class="token">,</span>
+  <span class="key">"paymentMethod"</span><span class="token">:</span> <span class="str">"momo"</span>  <span class="comment">// momo | vnpay | atm | visa</span>
+<span class="token">}</span>
+<span class="comment">// Response 201:</span>
+<span class="token">{</span>
+  <span class="key">"bookingId"</span><span class="token">:</span> <span class="str">"b123"</span><span class="token">,</span>
+  <span class="key">"code"</span><span class="token">:</span> <span class="str">"AB1234"</span><span class="token">,</span>
+  <span class="key">"paymentUrl"</span><span class="token">:</span> <span class="str">"https://pay.momo.vn/..."</span><span class="token">,</span>  <span class="comment">// redirect URL</span>
+  <span class="key">"total"</span><span class="token">:</span> <span class="num">220000</span><span class="token">,</span>
+  <span class="key">"expiresAt"</span><span class="token">:</span> <span class="str">"2026-06-03T19:38:00Z"</span>
+<span class="token">}</span></pre>
+    </div>
+  </div>
+
+  <div class="endpoint">
+    <div class="ep-header" onclick="toggle(this)">
+      <span class="method GET">GET</span>
+      <span class="ep-path">/bookings/:code</span>
+      <span class="ep-desc">Tra cứu vé theo mã — dùng cho soát vé QR</span>
+      <span class="ep-auth opt">Staff/Admin</span>
+    </div>
+    <div class="ep-body">
+<pre><span class="token">{</span>
+  <span class="key">"code"</span><span class="token">:</span> <span class="str">"AB1234"</span><span class="token">,</span> <span class="key">"status"</span><span class="token">:</span> <span class="str">"confirmed"</span><span class="token">,</span>
+  <span class="key">"movie"</span><span class="token">:</span> <span class="token">{</span> <span class="key">"title"</span><span class="token">:</span> <span class="str">"Inception"</span> <span class="token">}</span><span class="token">,</span>
+  <span class="key">"showtime"</span><span class="token">:</span> <span class="token">{</span> <span class="key">"date"</span><span class="token">:</span> <span class="str">"2026-06-03"</span><span class="token">,</span> <span class="key">"time"</span><span class="token">:</span> <span class="str">"19:30"</span> <span class="token">}</span><span class="token">,</span>
+  <span class="key">"seats"</span><span class="token">:</span> <span class="token">[{</span> <span class="key">"code"</span><span class="token">:</span> <span class="str">"D5"</span><span class="token">,</span> <span class="key">"type"</span><span class="token">:</span> <span class="str">"vip"</span> <span class="token">}]</span><span class="token">,</span>
+  <span class="key">"isUsed"</span><span class="token">:</span> <span class="bool">false</span>
+<span class="token">}</span></pre>
+    </div>
+  </div>
+
+  <div class="endpoint">
+    <div class="ep-header" onclick="toggle(this)">
+      <span class="method POST">POST</span>
+      <span class="ep-path">/bookings/:code/checkin</span>
+      <span class="ep-desc">Soát vé — đánh dấu đã vào cổng</span>
+      <span class="ep-auth">Staff</span>
+    </div>
+    <div class="ep-body">
+<pre><span class="comment">// Response 200: { "success": true, "checkedInAt": "2026-06-03T19:25:00Z" }</span>
+<span class="comment">// Response 409: { "error": "ALREADY_USED" }</span>
+<span class="comment">// Response 400: { "error": "INVALID_SHOWTIME" } — chiếu khác ngày</span></pre>
+    </div>
+  </div>
+
+  <div class="endpoint">
+    <div class="ep-header" onclick="toggle(this)">
+      <span class="method PATCH">PATCH</span>
+      <span class="ep-path">/bookings/:id/refund</span>
+      <span class="ep-desc">Hoàn tiền vé</span>
+      <span class="ep-auth">Admin/Manager</span>
+    </div>
+    <div class="ep-body">
+<pre><span class="token">{</span> <span class="key">"reason"</span><span class="token">:</span> <span class="str">"Khách yêu cầu huỷ"</span> <span class="token">}</span>
+<span class="comment">// Response: { "status": "refunded", "refundedAt": "2026-06-03T10:00:00Z" }</span></pre>
+    </div>
+  </div>
+</section>
+
+<!-- USERS -->
+<section class="section" id="ep-users">
+  <h2 class="section-title"><span class="bar"></span>Người dùng</h2>
+  <div class="endpoint">
+    <div class="ep-header" onclick="toggle(this)">
+      <span class="method GET">GET</span>
+      <span class="ep-path">/users/me</span>
+      <span class="ep-desc">Thông tin tài khoản hiện tại</span>
+      <span class="ep-auth">Customer</span>
+    </div>
+    <div class="ep-body">
+<pre><span class="token">{</span> <span class="key">"id"</span><span class="token">:</span> <span class="str">"u1"</span><span class="token">,</span> <span class="key">"name"</span><span class="token">:</span> <span class="str">"Nguyễn Văn An"</span><span class="token">,</span> <span class="key">"email"</span><span class="token">:</span> <span class="str">"an@email.com"</span><span class="token">,</span>
+  <span class="key">"points"</span><span class="token">:</span> <span class="num">280</span><span class="token">,</span> <span class="key">"tier"</span><span class="token">:</span> <span class="str">"Silver"</span><span class="token">,</span> <span class="key">"totalBookings"</span><span class="token">:</span> <span class="num">12</span> <span class="token">}</span></pre>
+    </div>
+  </div>
+  <div class="endpoint">
+    <div class="ep-header" onclick="toggle(this)">
+      <span class="method GET">GET</span>
+      <span class="ep-path">/users/me/bookings</span>
+      <span class="ep-desc">Lịch sử đặt vé của user</span>
+      <span class="ep-auth">Customer</span>
+    </div>
+    <div class="ep-body"><p style="font-size:13.5px;color:var(--muted)">Trả về array các booking kèm thông tin phim, rạp, ghế. Phân trang với <code>?page</code> & <code>?limit</code>.</p></div>
+  </div>
+  <div class="endpoint">
+    <div class="ep-header" onclick="toggle(this)">
+      <span class="method GET">GET</span>
+      <span class="ep-path">/users</span>
+      <span class="ep-desc">Danh sách khách hàng (CRM)</span>
+      <span class="ep-auth">Admin</span>
+    </div>
+    <div class="ep-body"><p style="font-size:13.5px;color:var(--muted)">Query: <code>?q</code> (tìm kiếm), <code>?tier</code> (Bronze/Silver/Gold/Platinum), phân trang.</p></div>
+  </div>
+</section>
+
+<!-- REVIEWS -->
+<section class="section" id="ep-reviews">
+  <h2 class="section-title"><span class="bar"></span>Đánh giá (Reviews)</h2>
+  <div class="endpoint">
+    <div class="ep-header" onclick="toggle(this)">
+      <span class="method GET">GET</span>
+      <span class="ep-path">/movies/:id/reviews</span>
+      <span class="ep-desc">Danh sách đánh giá của phim</span>
+    </div>
+    <div class="ep-body"><p style="font-size:13.5px;color:var(--muted)">Trả về array reviews, sắp xếp theo <code>?sort=newest|highest|lowest</code>.</p></div>
+  </div>
+  <div class="endpoint">
+    <div class="ep-header" onclick="toggle(this)">
+      <span class="method POST">POST</span>
+      <span class="ep-path">/movies/:id/reviews</span>
+      <span class="ep-desc">Gửi đánh giá — chỉ khi đã đặt vé phim đó</span>
+      <span class="ep-auth">Customer</span>
+    </div>
+    <div class="ep-body">
+<pre><span class="token">{</span> <span class="key">"rating"</span><span class="token">:</span> <span class="num">5</span><span class="token">,</span> <span class="key">"text"</span><span class="token">:</span> <span class="str">"Phim hay lắm!"</span> <span class="token">}</span>
+<span class="comment">// Response 403 nếu user chưa mua vé phim này</span></pre>
+    </div>
+  </div>
+</section>
+
+<!-- REPORTS -->
+<section class="section" id="ep-reports">
+  <h2 class="section-title"><span class="bar"></span>Báo cáo (Reports)</h2>
+  <div class="endpoint">
+    <div class="ep-header" onclick="toggle(this)">
+      <span class="method GET">GET</span>
+      <span class="ep-path">/reports/revenue</span>
+      <span class="ep-desc">Doanh thu theo ngày / tháng</span>
+      <span class="ep-auth">Admin/Manager</span>
+    </div>
+    <div class="ep-body">
+      <h4>Query</h4>
+<pre><span class="comment">// ?period=daily&from=2026-05-01&to=2026-06-03</span>
+<span class="comment">// ?period=monthly&year=2026</span>
+<span class="token">{</span> <span class="key">"data"</span><span class="token">:</span> <span class="token">[{</span> <span class="key">"date"</span><span class="token">:</span> <span class="str">"2026-06-03"</span><span class="token">,</span> <span class="key">"revenue"</span><span class="token">:</span> <span class="num">75000000</span><span class="token">,</span> <span class="key">"tickets"</span><span class="token">:</span> <span class="num">862</span> <span class="token">}]</span> <span class="token">}</span></pre>
+    </div>
+  </div>
+  <div class="endpoint">
+    <div class="ep-header" onclick="toggle(this)">
+      <span class="method GET">GET</span>
+      <span class="ep-path">/reports/occupancy</span>
+      <span class="ep-desc">Tỷ lệ lấp đầy theo rạp / phòng</span>
+      <span class="ep-auth">Admin/Manager</span>
+    </div>
+    <div class="ep-body">
+<pre><span class="token">{</span> <span class="key">"cinemas"</span><span class="token">:</span> <span class="token">[{</span> <span class="key">"cinemaId"</span><span class="token">:</span> <span class="str">"c1"</span><span class="token">,</span> <span class="key">"name"</span><span class="token">:</span> <span class="str">"Nguyễn Trãi"</span><span class="token">,</span> <span class="key">"rate"</span><span class="token">:</span> <span class="num">0.74</span> <span class="token">}]</span> <span class="token">}</span></pre>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- WebSocket -->
+<section class="section" id="ws">
+  <h2 class="section-title"><span class="bar"></span>WebSocket (Socket.IO)</h2>
+  <p class="section-sub">Dùng Socket.IO để đồng bộ trạng thái ghế real-time giữa nhiều người dùng.</p>
+  <div class="info-box"><strong>Endpoint:</strong> <code>wss://api.cinefilm.vn</code> · Dùng namespace <code>/seats</code></div>
+  <h3>Client → Server</h3>
+  <table>
+    <tr><th>Event</th><th>Payload</th><th>Mô tả</th></tr>
+    <tr><td><code>join_showtime</code></td><td><code>{ showtimeId }</code></td><td>Join room của suất chiếu</td></tr>
+    <tr><td><code>hold_seats</code></td><td><code>{ showtimeId, seats: ["D5","D6"], token }</code></td><td>Khoá ghế tạm thời (TTL 8 phút)</td></tr>
+    <tr><td><code>release_seats</code></td><td><code>{ showtimeId, seats }</code></td><td>Giải phóng ghế đang giữ</td></tr>
+  </table>
+  <h3>Server → Client</h3>
+  <table>
+    <tr><th>Event</th><th>Payload</th><th>Khi nào</th></tr>
+    <tr><td><code>seat_held</code></td><td><code>{ seats: ["D5","D6"], by: "other", expiresAt }</code></td><td>Ghế bị người khác giữ</td></tr>
+    <tr><td><code>seat_released</code></td><td><code>{ seats: ["D5","D6"] }</code></td><td>Ghế được giải phóng</td></tr>
+    <tr><td><code>seat_booked</code></td><td><code>{ seats: ["D5","D6"] }</code></td><td>Ghế đã được đặt thành công</td></tr>
+    <tr><td><code>hold_expired</code></td><td><code>{ seats, userId }</code></td><td>Hết 8 phút, ghế tự động mở</td></tr>
+  </table>
+</section>
+
+<!-- Payment -->
+<section class="section" id="payment">
+  <h2 class="section-title"><span class="bar"></span>Payment Gateway</h2>
+  <h3>Luồng thanh toán MoMo / VNPay</h3>
+  <div class="info-box">
+    <strong>1.</strong> Client gọi <code>POST /bookings</code> → nhận <code>paymentUrl</code><br>
+    <strong>2.</strong> Redirect user tới <code>paymentUrl</code> (trang MoMo/VNPay)<br>
+    <strong>3.</strong> User xác nhận thanh toán trên app/web của gateway<br>
+    <strong>4.</strong> Gateway gọi <strong>webhook</strong> <code>POST /webhooks/payment</code> của backend<br>
+    <strong>5.</strong> Backend verify chữ ký HMAC, cập nhật booking status = <code>confirmed</code><br>
+    <strong>6.</strong> Backend gửi email/SMS vé cho user<br>
+    <strong>7.</strong> Client poll <code>GET /bookings/:id/status</code> hoặc nhận qua WebSocket
+  </div>
+  <h3>Webhook endpoint</h3>
+<pre><span class="comment">// POST /webhooks/payment (called by MoMo/VNPay server)</span>
+<span class="token">{</span>
+  <span class="key">"orderId"</span><span class="token">:</span> <span class="str">"CINEFILM_b123_AB1234"</span><span class="token">,</span>
+  <span class="key">"resultCode"</span><span class="token">:</span> <span class="num">0</span><span class="token">,</span>  <span class="comment">// 0 = success</span>
+  <span class="key">"amount"</span><span class="token">:</span> <span class="num">220000</span><span class="token">,</span>
+  <span class="key">"signature"</span><span class="token">:</span> <span class="str">"hmac_sha256_hex..."</span>  <span class="comment">// verify trước khi xử lý</span>
+<span class="token">}</span></pre>
+</section>
+
+<!-- QR -->
+<section class="section" id="qr">
+  <h2 class="section-title"><span class="bar"></span>QR Code & Vé điện tử</h2>
+  <h3>Định dạng QR data</h3>
+  <div class="info-box">
+    QR trong CINEFILM encode chuỗi:
+    <code style="display:block;margin-top:8px;padding:8px;background:var(--bg2);border-radius:6px">CINEFILM|{CODE}|{MOVIE_ID}|{DATE}|{TIME}</code>
+    Ví dụ: <code>CINEFILM|AB1234|m1|2026-06-03|19:30</code>
+  </div>
+  <h3>Soát vé (Check-in flow)</h3>
+  <table>
+    <tr><th>Bước</th><th>Hành động</th><th>Kết quả</th></tr>
+    <tr><td>1</td><td>Nhân viên quét QR bằng camera / nhập mã</td><td>Decode chuỗi CINEFILM|...</td></tr>
+    <tr><td>2</td><td>Gọi <code>GET /bookings/{code}</code></td><td>Nhận thông tin vé + isUsed</td></tr>
+    <tr><td>3a</td><td>isUsed = true</td><td>Báo "Vé đã sử dụng" ❌</td></tr>
+    <tr><td>3b</td><td>status ≠ confirmed</td><td>Báo "Vé không hợp lệ" ❌</td></tr>
+    <tr><td>3c</td><td>Hợp lệ → nhân viên xác nhận</td><td>Gọi <code>POST /bookings/{code}/checkin</code></td></tr>
+    <tr><td>4</td><td>Server đánh dấu isUsed = true</td><td>Hiển thị "Đã vào cổng ✅"</td></tr>
+  </table>
+  <h3>Thư viện sử dụng</h3>
+  <div class="badge-box">
+    <span class="chip">qrcode.js — generate QR trong browser</span>
+    <span class="chip">jsQR — decode QR từ camera frame</span>
+    <span class="chip">qrcode (npm) — generate QR trên server</span>
+  </div>
+</section>
+
+</main>
+</div>
+
+<script>
+function toggle(header) {
+  const body = header.nextElementSibling;
+  body.classList.toggle('open');
+}
+// Highlight active nav on scroll
+const sections = document.querySelectorAll('.section');
+const navLinks = document.querySelectorAll('.nav-item');
+window.addEventListener('scroll', () => {
+  let cur = '';
+  sections.forEach(s => { if (window.scrollY >= s.offsetTop - 60) cur = s.id; });
+  navLinks.forEach(l => { l.classList.toggle('active', l.getAttribute('href') === '#' + cur); });
+}, { passive: true });
+</script>
+</body>
+</html>
